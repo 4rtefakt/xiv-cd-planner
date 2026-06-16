@@ -72,17 +72,15 @@ export function PlayerGroupsLeft() {
               .filter((ab) => hiddenAbilityIds.includes(ab.id) && ab.level_unlocked <= level)
               .map((ab) => resolveAbilityAtLevel(ab, level))
           : [];
-        // Collapse is a horizontal-only affordance — in vertical the
-        // header is a spanning band with no caret, and a 0-width collapsed
-        // band would be untappable. Force-expand here ; the stored state
-        // is preserved for when the user switches back to horizontal.
-        const isCollapsed = orientation === 'vertical' ? false : !!collapsed[p.id];
+        // In vertical mode, collapse is supported - the header band can be
+        // clicked to toggle visibility of ability columns.
+        const isCollapsed = !!collapsed[p.id];
         const role = job?.role ?? 'dps';
         return (
           <div key={p.id} className="player-group">
             <div
               className={`player-header-left player-header-row-height role-${role}${role === 'dps' && job?.sub_role ? ` sub-${job.sub_role}` : ''}`}
-              onClick={() => { if (orientation !== 'vertical') toggleCollapsed(p.id); }}
+              onClick={() => toggleCollapsed(p.id)}
               title={`${p.name} · ${p.badge}`}
             >
               <div className="ph-job-icon">
@@ -177,9 +175,9 @@ export function PlayerGroupsRight() {
               (ab) => hiddenAbilityIds.includes(ab.id) && ab.level_unlocked <= level,
             )
           : [];
-        // Mirror PlayerGroupsLeft : vertical always expands so header and
-        // canvas render the same columns.
-        const isCollapsed = orientation === 'vertical' ? false : !!collapsed[p.id];
+        // Mirror PlayerGroupsLeft : collapse state is now shared between
+        // horizontal and vertical modes.
+        const isCollapsed = !!collapsed[p.id];
         const role = job?.role ?? 'dps';
         return (
           <div key={p.id} className="player-group">
