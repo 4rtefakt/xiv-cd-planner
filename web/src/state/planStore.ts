@@ -235,6 +235,9 @@ interface PlanState {
    *  only the cap diamonds + damage_kind badges remain. Hover surfaces
    *  the full label as a tooltip. Toggleable from the VIEW toolbar. */
   compactMechs: boolean;
+  /** In vertical mode, when true, boss lanes are frozen (sticky) so they
+   *  remain visible while scrolling horizontally through player columns. */
+  freezeBossLanes: boolean;
 
   // Actions — reference
   setJobs(jobs: Job[]): void;
@@ -399,6 +402,7 @@ interface PlanState {
   setZoom(zoom: number): void;
   toggleMechCategoryVisibility(cat: MechCategory): void;
   toggleCompactMechs(): void;
+  toggleFreezeBossLanes(): void;
 
   // Actions — reset
   resetEncounter(): void;
@@ -473,6 +477,7 @@ export const usePlanStore = create<PlanState>((set) => ({
   zoom: 2,
   hiddenMechCategories: [],
   compactMechs: false,
+  freezeBossLanes: false,
 
   setJobs: (jobs) => set({ jobs, jobsLoading: false, jobsError: null }),
   setJobsError: (jobsError) => set({ jobsError, jobsLoading: false }),
@@ -910,6 +915,7 @@ export const usePlanStore = create<PlanState>((set) => ({
         : [...s.hiddenMechCategories, cat],
     })),
   toggleCompactMechs: () => set((s) => ({ compactMechs: !s.compactMechs })),
+  toggleFreezeBossLanes: () => set((s) => ({ freezeBossLanes: !s.freezeBossLanes })),
 
   resetEncounter: () =>
     set({
