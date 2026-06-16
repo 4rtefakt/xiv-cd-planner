@@ -2374,6 +2374,8 @@
   background: var(--panel-2);
 }
 
+
+
 /* ── Frozen panes ─────────────────────────────────────────── */
 .tl-vert-corner {
   grid-row: 1; grid-column: 1;
@@ -2415,6 +2417,77 @@
 .tl-vert.is-panning { cursor: grabbing; }
 .tl-vert.is-panning .cd-row-right,
 .tl-vert.is-panning .boss-row-right { pointer-events: none; }
+
+/* Freeze boss lanes mode — split layout into frozen and scrollable sections */
+.tl-vert-freeze {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--tl-ruler-w) auto auto;
+  grid-template-rows: var(--tl-vhead-h) max-content;
+  overflow: hidden;
+  max-height: 78vh;
+  background: var(--panel-2);
+}
+
+/* Frozen section (boss lanes) */
+.tl-vert-frozen {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 2;
+  z-index: 10;
+}
+
+.tl-vert-colhead-frozen {
+  grid-row: 1;
+  position: sticky; top: 0; z-index: 20;
+  display: flex; flex-direction: row; align-items: stretch;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line-bright);
+}
+
+.tl-vert-ruler-frozen {
+  grid-row: 2;
+  position: sticky; left: 0; z-index: 15;
+  background: var(--panel);
+  border-right: 1px solid var(--line-bright);
+}
+
+.tl-vert-canvas-frozen {
+  grid-row: 2;
+  position: relative;
+  display: flex; flex-direction: row; align-items: stretch;
+  background: var(--panel-2);
+  overflow: hidden;
+}
+
+/* Scrollable section (player groups) */
+.tl-vert-scrollable {
+  grid-row: 1 / span 2;
+  grid-column: 3;
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 2;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.tl-vert-colhead-scrollable {
+  grid-row: 1;
+  position: sticky; top: 0; z-index: 20;
+  display: flex; flex-direction: row; align-items: stretch;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line-bright);
+}
+
+.tl-vert-canvas-scrollable {
+  grid-row: 2;
+  position: relative;
+  display: flex; flex-direction: row; align-items: stretch;
+  background: var(--panel-2);
+  min-width: 100%;
+}
 
 /* ── Containers : stack rows → columns ────────────────────── */
 .orient-vertical .left-boss-lanes,
@@ -2459,11 +2532,19 @@
   gap: 4px;
 }
 .orient-vertical .boss-row-right { height: 100%; }
-/* Hide the lane-management affordances in the compact vertical header —
-   they stay available in the horizontal view. */
+/* Keep lane-management affordances visible in vertical mode so users can
+   add/remove/merge boss lanes. */
 .orient-vertical .boss-row-left .lane-reorder,
 .orient-vertical .boss-row-left .lane-merge,
-.orient-vertical .boss-row-left .lane-remove { display: none; }
+.orient-vertical .boss-row-left .lane-remove { display: flex; }
+.orient-vertical .boss-row-left .lane-reorder { flex-direction: column; }
+/* Position lane management buttons at the top of the vertical header */
+.orient-vertical .boss-row-left .lane-num,
+.orient-vertical .boss-row-left .lane-name,
+.orient-vertical .boss-row-left .lane-name-editable,
+.orient-vertical .boss-row-left .lane-name-input {
+  order: -1;
+}
 
 /* ── Player header : a BAND spanning the player's ability columns ──
    Not a divider column. The header-side player-group wraps : the band
@@ -2510,7 +2591,7 @@
 .orient-vertical .player-header-left .ph-name-block { flex-direction: row; gap: 6px; align-items: center; min-width: 0; }
 .orient-vertical .player-header-left .ph-name { display: block; font-size: 12px; }
 .orient-vertical .player-header-left .ph-badge { display: inline-block; }
-.orient-vertical .player-header-left .ph-collapse { display: none; }
+.orient-vertical .player-header-left .ph-collapse { display: inline-block; }
 .orient-vertical .player-header-left .ph-job-icon { width: 22px; height: 22px; flex: 0 0 auto; }
 /* The canvas side needs no band — the header carries the identity. */
 .orient-vertical .player-header-right { display: none; }
@@ -2544,10 +2625,21 @@
    (name, recast, effect, …) is one hover away via AbilityTooltipHost. */
 .orient-vertical .cd-row-left .cd-row-name,
 .orient-vertical .cd-row-left .cd-row-cd { display: none; }
-/* The "+N hidden" footer is a horizontal-only nicety — drop it here so
-   it doesn't add a stray column that would desync header vs canvas. */
-.orient-vertical .cd-row-hidden-footer,
+/* In vertical mode, the hidden abilities footer appears as a row below
+   the ability icons in the header column. Keep it visible so users can
+   unhide abilities. */
 .orient-vertical .cd-row-hidden-footer-spacer { display: none; }
+.orient-vertical .cd-row-hidden-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px 2px;
+  height: auto;
+  min-height: 0;
+  border-top: 1px dashed var(--line);
+}
+.orient-vertical .cd-row-hidden-footer .cd-indent { display: none; }
 
 /* ── Mechanic marker (horizontal line at time = Y) ────────── */
 .orient-vertical .mechanic {

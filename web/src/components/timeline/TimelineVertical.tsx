@@ -31,6 +31,7 @@ import { mainAxisPx, ZOOM_STEP, ZOOM_MIN, ZOOM_MAX } from './metrics';
 export function TimelineVertical() {
   const fightDuration = usePlanStore((s) => s.encounter.fight_duration);
   const zoom = usePlanStore((s) => s.zoom);
+  const freezeBossLanes = usePlanStore((s) => s.freezeBossLanes);
 
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -139,22 +140,55 @@ export function TimelineVertical() {
 
   return (
     <div className="timeline-shell orient-vertical">
-      <div className="tl-vert" ref={scrollRef}>
-        {/* Empty frozen corner (over the ruler × headers intersection). */}
-        <div className="tl-vert-corner" aria-hidden />
-        <div className="tl-vert-colhead">
-          <BossLanesLeft />
-          <PlayerGroupsLeft />
+      {freezeBossLanes ? (
+        /* Freeze mode: boss lanes stay fixed while player groups scroll */
+        <div className="tl-vert tl-vert-freeze" ref={scrollRef}>
+          {/* Frozen corner */}
+          <div className="tl-vert-corner" aria-hidden />
+          
+          {/* Boss lanes - frozen column */}
+          <div className="tl-vert-frozen">
+            <div className="tl-vert-colhead-frozen">
+              <BossLanesLeft />
+            </div>
+            <div className="tl-vert-ruler-frozen" style={{ height: `${canvasHeight}px` }}>
+              <TimelineAxis fightDuration={fightDuration} />
+            </div>
+            <div className="tl-vert-canvas-frozen" style={{ height: `${canvasHeight}px` }}>
+              <BossLanesRight />
+              <PhaseLayer fightDuration={fightDuration} withLabels />
+            </div>
+          </div>
+          
+          {/* Player groups - scrollable column */}
+          <div className="tl-vert-scrollable">
+            <div className="tl-vert-colhead-scrollable">
+              <PlayerGroupsLeft />
+            </div>
+            <div className="tl-vert-canvas-scrollable" style={{ height: `${canvasHeight}px` }}>
+              <PlayerGroupsRight />
+            </div>
+          </div>
         </div>
-        <div className="tl-vert-ruler" style={{ height: `${canvasHeight}px` }}>
-          <TimelineAxis fightDuration={fightDuration} />
+      ) : (
+        /* Normal mode: everything scrolls together */
+        <div className="tl-vert" ref={scrollRef}>
+          {/* Empty frozen corner (over the ruler × headers intersection). */}
+          <div className="tl-vert-corner" aria-hidden />
+          <div className="tl-vert-colhead">
+            <BossLanesLeft />
+            <PlayerGroupsLeft />
+          </div>
+          <div className="tl-vert-ruler" style={{ height: `${canvasHeight}px` }}>
+            <TimelineAxis fightDuration={fightDuration} />
+          </div>
+          <div className="tl-vert-canvas" style={{ height: `${canvasHeight}px` }}>
+            <BossLanesRight />
+            <PlayerGroupsRight />
+            <PhaseLayer fightDuration={fightDuration} withLabels />
+          </div>
         </div>
-        <div className="tl-vert-canvas" style={{ height: `${canvasHeight}px` }}>
-          <BossLanesRight />
-          <PlayerGroupsRight />
-          <PhaseLayer fightDuration={fightDuration} withLabels />
-        </div>
-      </div>
+      )}
     </div>
   );
 }

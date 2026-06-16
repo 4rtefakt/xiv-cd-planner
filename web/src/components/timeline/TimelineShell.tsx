@@ -28,6 +28,28 @@ function CompactToggle() {
   );
 }
 
+/** Freeze boss lanes pill — in vertical mode, keeps boss lane columns
+ *  visible while scrolling horizontally through player columns. */
+function FreezeBossLanesToggle() {
+  const freezeBossLanes = usePlanStore((s) => s.freezeBossLanes);
+  const toggle = usePlanStore((s) => s.toggleFreezeBossLanes);
+  const orientation = usePlanStore((s) => s.orientation);
+  const t = useT();
+  // Only show this toggle in vertical mode
+  if (orientation !== 'vertical') return null;
+  return (
+    <button
+      type="button"
+      className={`tl-btn tl-vis ${freezeBossLanes ? 'on' : 'off'} c-freeze`}
+      onClick={toggle}
+      title={freezeBossLanes ? t('tl.view.freezeBossLanes.off') : t('tl.view.freezeBossLanes.on')}
+    >
+      <span className="tl-vis-dot">{freezeBossLanes ? '❄' : '❅'}</span>
+      {t('tl.view.freezeBossLanes')}
+    </button>
+  );
+}
+
 /**
  * Eye-toggle pill : click flips the category's visibility on the
  * boss lanes. Hidden mechs still exist in plan data and still count
@@ -339,6 +361,7 @@ export function TimelineShell() {
           titleHide={t('tl.view.hideCast')}
         />
         <CompactToggle />
+        <FreezeBossLanesToggle />
         <div className="tl-divider" />
         <span className="tl-tool-label">{t('tl.orient')}</span>
         <OrientationToggle />
