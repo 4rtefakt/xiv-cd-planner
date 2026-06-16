@@ -2459,11 +2459,11 @@
   gap: 4px;
 }
 .orient-vertical .boss-row-right { height: 100%; }
-/* Hide the lane-management affordances in the compact vertical header —
-   they stay available in the horizontal view. */
-.orient-vertical .boss-row-left .lane-reorder,
+/* Vertical mode: show lane controls with better visibility */
+.orient-vertical .boss-row-left .lane-reorder { flex-direction: row; opacity: 0.75; }
+.orient-vertical .boss-row-left .lane-reorder-btn { font-size: 10px; }
 .orient-vertical .boss-row-left .lane-merge,
-.orient-vertical .boss-row-left .lane-remove { display: none; }
+.orient-vertical .boss-row-left .lane-remove { opacity: 0.75; font-size: 13px; }
 
 /* ── Player header : a BAND spanning the player's ability columns ──
    Not a divider column. The header-side player-group wraps : the band
@@ -2510,8 +2510,91 @@
 .orient-vertical .player-header-left .ph-name-block { flex-direction: row; gap: 6px; align-items: center; min-width: 0; }
 .orient-vertical .player-header-left .ph-name { display: block; font-size: 12px; }
 .orient-vertical .player-header-left .ph-badge { display: inline-block; }
-.orient-vertical .player-header-left .ph-collapse { display: none; }
+.orient-vertical .player-header-left .ph-collapse { display: block; flex: 0 0 auto; }
 .orient-vertical .player-header-left .ph-job-icon { width: 22px; height: 22px; flex: 0 0 auto; }
+.orient-vertical .ph-restore-hidden { position: relative; flex: 0 0 auto; }
+/* Restore hidden abilities button in vertical mode player header */
+.ph-restore-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 4px;
+  border: 1px solid var(--text-dim);
+  border-radius: 3px;
+  background: var(--panel-3);
+  color: var(--text-normal);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.ph-restore-btn:hover {
+  border-color: var(--text-normal);
+  background: var(--panel-2);
+}
+/* Restore hidden popover */
+.ph-restore-pop {
+  min-width: 180px;
+  max-width: 260px;
+  padding: 6px;
+  border: 1px solid var(--line-bright);
+  background: var(--panel-3);
+  border-radius: 4px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.45);
+  z-index: 1000;
+}
+.ph-restore-pop-label {
+  padding: 4px 8px;
+  font-size: 11px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-bottom: 1px solid var(--line);
+  margin: 0 -6px 4px;
+}
+.ph-restore-pop-opt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 8px;
+  border: none;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--text-normal);
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.ph-restore-pop-opt:hover {
+  background: var(--panel-2);
+}
+.ph-restore-pop-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+}
+.ph-restore-pop-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.ph-restore-pop-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Collapsed player in vertical mode: shrink to just the header band */
+.orient-vertical .player-group.collapsed { height: var(--tl-pband-h); min-height: 0; }
+.orient-vertical .player-group.collapsed .cd-row-left,
+.orient-vertical .player-group.collapsed .cd-row-right { display: none; }
 /* The canvas side needs no band — the header carries the identity. */
 .orient-vertical .player-header-right { display: none; }
 

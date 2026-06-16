@@ -31,6 +31,7 @@ import { mainAxisPx, ZOOM_STEP, ZOOM_MIN, ZOOM_MAX } from './metrics';
 export function TimelineVertical() {
   const fightDuration = usePlanStore((s) => s.encounter.fight_duration);
   const zoom = usePlanStore((s) => s.zoom);
+  const freezeLanes = usePlanStore((s) => s.freezeLanes);
 
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -138,7 +139,7 @@ export function TimelineVertical() {
   }, []);
 
   return (
-    <div className="timeline-shell orient-vertical">
+    <div className={`timeline-shell orient-vertical${freezeLanes ? ' freeze-lanes' : ''}`}>
       <div className="tl-vert" ref={scrollRef}>
         {/* Empty frozen corner (over the ruler × headers intersection). */}
         <div className="tl-vert-corner" aria-hidden />

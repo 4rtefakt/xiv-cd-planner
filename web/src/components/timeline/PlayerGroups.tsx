@@ -1,8 +1,9 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { Ability, Job } from '../../types';
 import { AbilityIcon, JobIcon } from '../Icon';
 import { usePlanStore } from '../../state/planStore';
-import { abilityName, jobName } from '../../i18n';
+import { abilityName, jobName, useT } from '../../i18n';
 import { resolveAbilityAtLevel } from '../../lib/abilityResolve';
 import { AbilityRow } from './AbilityRow';
 import { AbilityTooltipHost } from '../AbilityTooltip';
@@ -32,6 +33,91 @@ function filterAndSortAbilities(
 }
 
 /**
+ * Vertical-mode restore-hidden control : a small "+N" pill in the player
+ * band that pops a list of this job's hidden cooldowns ; clicking one
+ * un-hides it. Mirrors the horizontal footer chips in a column-friendly
+ * shape.
+ */
+function RestoreHiddenControl({
+  hidden,
+  lang,
+  onRestore,
+}: {
+  hidden: Ability[];
+  lang: ReturnType<typeof usePlanStore.getState>['lang'];
+  onRestore: (abilityId: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [anchor, setAnchor] = useState<DOMRect | null>(null);
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const t = useT();
+
+  useEffect(() => {
+    if (!open) return;
+    const onDoc = (e: MouseEvent) => {
+      const tgt = e.target as Node;
+      if (btnRef.current?.contains(tgt)) return;
+      if ((tgt as HTMLElement).closest?.('.ph-restore-pop')) return;
+      setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    const tm = setTimeout(() => document.addEventListener('click', onDoc), 0);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      clearTimeout(tm);
+      document.removeEventListener('click', onDoc);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  return (
+    <div className="ph-restore-hidden">
+      <button
+        ref={btnRef}
+        type="button"
+        className="ph-restore-btn"
+        title={t('ability.unhide')}
+        onClick={(e) => {
+          e.stopPropagation();
+          if (btnRef.current) setAnchor(btnRef.current.getBoundingClientRect());
+          setOpen((v) => !v);
+        }}
+      >
+        +{hidden.length}
+      </button>
+      {open && anchor && createPortal(
+        <div
+          className="ph-restore-pop"
+          style={{
+            position: 'fixed',
+            top: anchor.bottom + 4,
+            left: Math.max(8, Math.min(window.innerWidth - 200, anchor.left)),
+          }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="ph-restore-pop-label">{t('ability.restoreHidden')}</div>
+          {hidden.map((ab) => (
+            <button
+              key={ab.id}
+              type="button"
+              className="ph-restore-pop-opt"
+              onClick={() => { onRestore(ab.id); setOpen(false); }}
+              title={abilityName(ab, lang)}
+            >
+              <span className="ph-restore-pop-icon">
+                <AbilityIcon src={ab.icon} fallbackGlyph={ab.icon_glyph} alt={abilityName(ab, lang)} />
+              </span>
+              <span className="ph-restore-pop-name">{abilityName(ab, lang)}</span>
+            </button>
+          ))}
+        </div>,
+        document.body,
+      )}
+    </div>
+  );
+}
+
+/**
  * Left labels column for the player groups. Each player has:
  *   - a header row (job icon + name + badge + collapse caret)
  *   - one ability row per ability of the player's job (when expanded)
@@ -49,6 +135,7 @@ export function PlayerGroupsLeft() {
   const toggleAbilityHidden = usePlanStore((s) => s.toggleAbilityHidden);
   const readOnly = usePlanStore((s) => s.readOnly);
   const orientation = usePlanStore((s) => s.orientation);
+  const t = useT();
 
   const jobByCode = useMemo(() => {
     const m = new Map<string, Job>();
@@ -63,27 +150,23 @@ export function PlayerGroupsLeft() {
       {party.map((p) => {
         const job = jobByCode.get(p.job);
         const sortedAbilities = filterAndSortAbilities(job, level, hiddenAbilityIds);
-        // Abilities the user hid for this room AND that this job actually
-        // has (so a hidden BRD ability doesn't surface as "hidden" on PLD).
-        // Resolved at the encounter level so the chip shows the right
-        // form (name + icon) — Sheltron, not Holy Sheltron, at lvl 70.
         const hiddenForThisJob = job
           ? job.abilities
               .filter((ab) => hiddenAbilityIds.includes(ab.id) && ab.level_unlocked <= level)
               .map((ab) => resolveAbilityAtLevel(ab, level))
           : [];
-        // Collapse is a horizontal-only affordance — in vertical the
-        // header is a spanning band with no caret, and a 0-width collapsed
-        // band would be untappable. Force-expand here ; the stored state
-        // is preserved for when the user switches back to horizontal.
-        const isCollapsed = orientation === 'vertical' ? false : !!collapsed[p.id];
+        const isVertical = orientation === 'vertical';
+        const isCollapsed = !!collapsed[p.id];
         const role = job?.role ?? 'dps';
         return (
-          <div key={p.id} className="player-group">
+          <div key={p.id} className={`player-group${isCollapsed ? ' collapsed' : ''}`}>
             <div
               className={`player-header-left player-header-row-height role-${role}${role === 'dps' && job?.sub_role ? ` sub-${job.sub_role}` : ''}`}
-              onClick={() => { if (orientation !== 'vertical') toggleCollapsed(p.id); }}
-              title={`${p.name} · ${p.badge}`}
+              onClick={(e) => {
+                if ((e.target as HTMLElement).closest('.ph-restore-hidden')) return;
+                toggleCollapsed(p.id);
+              }}
+              title={isCollapsed ? t('player.expand') : t('player.collapse')}
             >
               <div className="ph-job-icon">
                 {job ? <JobIcon src={job.icon} fallbackCode={job.code} alt={jobName(job, lang)} /> : null}
@@ -92,6 +175,13 @@ export function PlayerGroupsLeft() {
                 <span className="ph-name">{p.name}</span>
                 <span className="ph-badge">{p.badge}</span>
               </div>
+              {isVertical && !readOnly && hiddenForThisJob.length > 0 && (
+                <RestoreHiddenControl
+                  hidden={hiddenForThisJob}
+                  lang={lang}
+                  onRestore={(id) => toggleAbilityHidden(id)}
+                />
+              )}
               <span className="ph-collapse">{isCollapsed ? '▶' : '▼'}</span>
             </div>
             {!isCollapsed &&
@@ -117,7 +207,7 @@ export function PlayerGroupsLeft() {
                   </AbilityTooltipHost>
                 );
               })}
-            {!isCollapsed && hiddenForThisJob.length > 0 && (
+            {!isVertical && !isCollapsed && hiddenForThisJob.length > 0 && (
               <div className="cd-row-hidden-footer">
                 <span className="cd-indent" />
                 {hiddenForThisJob.map((ab) => (
@@ -177,12 +267,11 @@ export function PlayerGroupsRight() {
               (ab) => hiddenAbilityIds.includes(ab.id) && ab.level_unlocked <= level,
             )
           : [];
-        // Mirror PlayerGroupsLeft : vertical always expands so header and
-        // canvas render the same columns.
-        const isCollapsed = orientation === 'vertical' ? false : !!collapsed[p.id];
+        const isVertical = orientation === 'vertical';
+        const isCollapsed = !!collapsed[p.id];
         const role = job?.role ?? 'dps';
         return (
-          <div key={p.id} className="player-group">
+          <div key={p.id} className={`player-group${isCollapsed ? ' collapsed' : ''}`}>
             <div className={`player-header-right player-header-row-height role-${role}${role === 'dps' && job?.sub_role ? ` sub-${job.sub_role}` : ''}`} />
             {!isCollapsed &&
               sortedAbilities.map((ab) => {
@@ -200,7 +289,7 @@ export function PlayerGroupsRight() {
               })}
             {/* Empty spacer matching the .cd-row-hidden-footer on the left
                 column so the two scroll regions stay vertically aligned. */}
-            {!isCollapsed && hiddenForThisJob.length > 0 && (
+            {!isVertical && !isCollapsed && hiddenForThisJob.length > 0 && (
               <div className="cd-row-hidden-footer-spacer" aria-hidden />
             )}
           </div>
@@ -209,4 +298,3 @@ export function PlayerGroupsRight() {
     </div>
   );
 }
-
