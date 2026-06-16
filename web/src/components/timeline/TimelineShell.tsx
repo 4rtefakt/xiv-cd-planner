@@ -74,6 +74,25 @@ function OrientationToggle() {
   );
 }
 
+/** Freeze-lanes pill — vertical only. Pins the boss-lane columns to the
+ *  left edge so they stay visible while scrolling across player columns. */
+function FreezeLanesToggle() {
+  const freeze = usePlanStore((s) => s.freezeLanes);
+  const toggle = usePlanStore((s) => s.toggleFreezeLanes);
+  const t = useT();
+  return (
+    <button
+      type="button"
+      className={`tl-btn tl-vis ${freeze ? 'on' : 'off'} c-freeze`}
+      onClick={toggle}
+      title={freeze ? t('tl.freeze.on') : t('tl.freeze.off')}
+    >
+      <span className="tl-vis-dot">{freeze ? '⊟' : '⊡'}</span>
+      {t('tl.freeze')}
+    </button>
+  );
+}
+
 /**
  * Section 02 main grid. C.1 ships:
  *   - Toolbar (buttons still wireless — they'll get handlers in C.2/C.4)
@@ -342,6 +361,7 @@ export function TimelineShell() {
         <div className="tl-divider" />
         <span className="tl-tool-label">{t('tl.orient')}</span>
         <OrientationToggle />
+        {orientation === 'vertical' && <FreezeLanesToggle />}
       </div>
 
       {orientation === 'vertical' ? (

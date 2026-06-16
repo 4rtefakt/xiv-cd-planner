@@ -58,6 +58,7 @@ const messages = {
     'ability.hide':         'Hide for this room',
     'ability.unhide':       'Show again',
     'ability.hiddenHint':   'Right-click an ability to hide / show it for this room',
+    'ability.restoreHidden':'Restore hidden abilities',
     'ability.lockedAtLevel':'Unlocks at lvl {n}',
     // Timeline toolbar
     'tl.quickAdd':          'QUICK-ADD MECH',
@@ -89,6 +90,9 @@ const messages = {
     'tl.orient.vertical':   'VERTICAL',
     'tl.orient.toHorizontal':'Switch to the horizontal timeline (time runs left → right)',
     'tl.orient.toVertical': 'Switch to the vertical timeline (time runs top → bottom, one column per job)',
+    'tl.freeze':            'FREEZE LANES',
+    'tl.freeze.on':        'Unfreeze boss lanes (allow horizontal scroll)',
+    'tl.freeze.off':       'Freeze boss lanes in place (stays visible when scrolling players)',
     // Pull variants (multi-pull)
     'variant.label':        'PULLS',
     'variant.add':          '+ PULL',
@@ -157,6 +161,8 @@ const messages = {
     'player.pickerLabel':   'CHANGE JOB',
     'player.moveLeft':      'Swap with the previous slot (badge stays on the slot)',
     'player.moveRight':     'Swap with the next slot (badge stays on the slot)',
+    'player.collapse':      'Click to collapse (hide ability rows)',
+    'player.expand':       'Click to expand (show ability rows)',
     // Boss lane
     'lane.rename':          'Rename lane',
     'lane.remove':          'Remove lane',
@@ -210,6 +216,7 @@ const messages = {
     'ability.hide':         'Cacher pour cette room',
     'ability.unhide':       'Réafficher',
     'ability.hiddenHint':   'Clic-droit sur une ability pour la cacher / réafficher dans cette room',
+    'ability.restoreHidden':'Réafficher les compétences cachées',
     'ability.lockedAtLevel':'Débloqué au niveau {n}',
     'tl.quickAdd':          'AJOUT RAPIDE MÉCA',
     'tl.raidwide':          'RAIDWIDE',
@@ -240,6 +247,9 @@ const messages = {
     'tl.orient.vertical':   'VERTICAL',
     'tl.orient.toHorizontal':'Passer à la timeline horizontale (le temps va de gauche à droite)',
     'tl.orient.toVertical': 'Passer à la timeline verticale (le temps descend, une colonne par job)',
+    'tl.freeze':            'FIGER LES LANES',
+    'tl.freeze.on':        'Dégeler les lanes boss (permet le défilement horizontal)',
+    'tl.freeze.off':       'Figer les lanes boss en place (reste visible lors du défilement des joueurs)',
     // Pull variants (multi-pull)
     'variant.label':        'PULLS',
     'variant.add':          '+ PULL',
@@ -303,6 +313,8 @@ const messages = {
     'player.pickerLabel':   'CHANGER DE JOB',
     'player.moveLeft':      'Échanger avec le slot précédent (le badge reste sur le slot)',
     'player.moveRight':     'Échanger avec le slot suivant (le badge reste sur le slot)',
+    'player.collapse':      'Cliquer pour réduire (cacher les lignes de compétences)',
+    'player.expand':       'Cliquer pour développer (afficher les lignes de compétences)',
     'lane.rename':          'Renommer la lane',
     'lane.remove':          'Supprimer la lane',
     'lane.merge':           'Fusionner dans une autre lane',
