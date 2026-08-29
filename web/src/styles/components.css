@@ -2246,6 +2246,24 @@
 }
 .tags-input:focus { outline: none; border-color: var(--cyan); }
 
+/* "Apply to all occurrences" row (mechanic modal, edit mode). */
+.apply-all-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  color: var(--text-dim);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.apply-all-row:hover { color: var(--text); }
+.apply-all-row input[type='checkbox'] {
+  accent-color: var(--cyan);
+  margin: 0;
+}
+
 /* Tag chips on the timeline — inline after the mech label text, tinted
    by the mech color so they read as part of the same marker. */
 .mech-tags {

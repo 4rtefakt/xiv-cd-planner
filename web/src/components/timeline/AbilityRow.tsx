@@ -3,6 +3,7 @@ import type { Ability, Use } from '../../types';
 import { fmt } from '../../lib/time';
 import { mainStart, mainBlock, mainExtentPct, coordToTime, type Orientation } from '../../lib/orientation';
 import { findUseConflict } from '../../lib/mitigation';
+import { isMechVisible } from '../../lib/mechVisibility';
 import { usePlanStore } from '../../state/planStore';
 import { abilityName } from '../../i18n';
 import { CdUse } from './CdUse';
@@ -46,7 +47,7 @@ export function AbilityRow({ playerId, ability, uses, alt, fightDuration }: Abil
 
   // Apply the same category filter as the boss lane so guidelines
   // disappear in lockstep with the mech markers above.
-  const mechanics = mechanicsAll.filter((m) => !hiddenCats.includes(m.category));
+  const mechanics = mechanicsAll.filter((m) => isMechVisible(m, hiddenCats));
 
   const ref = useRef<HTMLDivElement | null>(null);
   const rowUses = uses.filter((u) => u.player_id === playerId && u.ability_id === ability.id);

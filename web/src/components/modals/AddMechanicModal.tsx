@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { DamageKind, MechCategory, Player } from '../../types';
 import { fmt, parseTime } from '../../lib/time';
+import { findSiblingMechs } from '../../lib/mechIdentity';
 import { usePlanStore } from '../../state/planStore';
 import { useT } from '../../i18n';
 
@@ -32,7 +33,9 @@ export function AddMechanicModal() {
   const close = usePlanStore((s) => s.closeMechanicModal);
   const addMechanic = usePlanStore((s) => s.addMechanic);
   const updateMechanic = usePlanStore((s) => s.updateMechanic);
+  const updateMechanics = usePlanStore((s) => s.updateMechanics);
   const removeMechanic = usePlanStore((s) => s.removeMechanic);
+  const mechanics = usePlanStore((s) => s.mechanics);
   const t = useT();
 
   const [name, setName] = useState('');
@@ -43,7 +46,19 @@ export function AddMechanicModal() {
   const [targets, setTargets] = useState<string[]>([]);
   const [tags, setTags] = useState<string[]>([]);
   const [tagDraft, setTagDraft] = useState('');
+  /** Edit mode : propagate category / damage kind / tags / rename to
+   *  every other occurrence of the same attack. Defaults ON — the
+   *  occurrences of an attack are the same attack, editing one of them
+   *  is almost always meant for all (retour Discord). */
+  const [applyAll, setApplyAll] = useState(true);
   const nameRef = useRef<HTMLInputElement>(null);
+
+  // Other occurrences of the edited attack (same game_id or same name).
+  const editedMech =
+    modal?.mode === 'edit' && modal.mechanicId
+      ? mechanics.find((m) => m.id === modal.mechanicId)
+      : undefined;
+  const siblings = editedMech ? findSiblingMechs(editedMech, mechanics) : [];
 
   // Sync local form state from the store every time the modal opens.
   useEffect(() => {
@@ -56,6 +71,7 @@ export function AddMechanicModal() {
     setTargets(modal.targets);
     setTags(modal.tags ?? []);
     setTagDraft('');
+    setApplyAll(true);
     const t = setTimeout(() => nameRef.current?.focus(), 50);
     return () => clearTimeout(t);
   }, [modal]);
@@ -79,7 +95,7 @@ export function AddMechanicModal() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [modal, name, timeStr, castTimeStr, category, damageKind, targets, tags]);
+  }, [modal, name, timeStr, castTimeStr, category, damageKind, targets, tags, applyAll]);
 
   if (!modal) return null;
 
@@ -121,6 +137,25 @@ export function AddMechanicModal() {
         cast_time: finalCastTime,
         tags: tags.length > 0 ? tags : undefined,
       });
+      // Propagate the ATTACK-level fields (category, damage kind, tags,
+      // rename) to every other occurrence of the same attack. Per-
+      // occurrence fields (time, lane, targets, cast time) stay local —
+      // two casts of the same spell can hit different people at
+      // different moments. Siblings switching away from 'damage' drop
+      // their targets, mirroring the single-edit path above.
+      // Recompute the siblings from the CURRENT store state (not the
+      // render-time list — a lazy FR-name patch can refresh mechanics
+      // while the modal is open).
+      const freshSiblings = orig ? findSiblingMechs(orig, state.mechanics) : [];
+      if (orig && applyAll && freshSiblings.length > 0) {
+        updateMechanics(freshSiblings.map((m) => m.id), {
+          category,
+          ...(category !== 'damage' ? { targets: [] as string[] } : {}),
+          damage_kind: category === 'damage' ? damageKind : undefined,
+          tags: tags.length > 0 ? tags : undefined,
+          ...(renamed ? { name: finalName, name_fr: undefined } : {}),
+        });
+      }
     } else {
       addMechanic({
         id: `mech-${Date.now()}-${++mechSeq}`,
@@ -309,6 +344,23 @@ export function AddMechanicModal() {
               />
             </div>
           </div>
+
+          {/* Propagation — only when editing an attack that occurs
+              several times on the timeline. Category, damage kind, tags
+              and a rename follow every occurrence ; time / lane /
+              targets / cast time stay per-occurrence. */}
+          {isEdit && siblings.length > 0 && (
+            <div className="modal-row">
+              <label className="apply-all-row" title={t('mech.applyAll.hint')}>
+                <input
+                  type="checkbox"
+                  checked={applyAll}
+                  onChange={(e) => setApplyAll(e.target.checked)}
+                />
+                <span>{t('mech.applyAll', { n: siblings.length + 1 })}</span>
+              </label>
+            </div>
+          )}
         </div>
         <div className="modal-footer">
           {isEdit && (

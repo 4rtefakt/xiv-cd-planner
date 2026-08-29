@@ -3,6 +3,7 @@ import { usePlanStore } from '../../state/planStore';
 import { fmt } from '../../lib/time';
 import { mainStart, coordToTime } from '../../lib/orientation';
 import { computeMechSlots } from '../../lib/mitigation';
+import { isMechVisible } from '../../lib/mechVisibility';
 import { useT } from '../../i18n';
 import { MechanicMarker, MechanicCastBar } from './Mechanic';
 
@@ -31,7 +32,7 @@ export function BossLanesLeft() {
         // Match the right column's height by computing the same slot
         // count from the same (filtered) set of mechanics.
         const laneMechs = mechanics.filter(
-          (m) => m.lane_id === lane.id && !hiddenCats.includes(m.category),
+          (m) => m.lane_id === lane.id && isMechVisible(m, hiddenCats),
         );
         const { slotCount } = computeMechSlots(laneMechs);
         return (
@@ -245,8 +246,10 @@ export function BossLanesRight() {
   const moveMechanic = usePlanStore((s) => s.moveMechanic);
 
   // Filter once — the result feeds both per-lane rendering and slot
-  // computation, so they stay in sync.
-  const visibleMechs = mechanics.filter((m) => !hiddenCats.includes(m.category));
+  // computation, so they stay in sync. A mech with a cast bar counts as
+  // 'cast' too, so it survives hiding its own category while casts stay
+  // shown (see lib/mechVisibility).
+  const visibleMechs = mechanics.filter((m) => isMechVisible(m, hiddenCats));
 
   return (
     <div className="right-boss-lanes">

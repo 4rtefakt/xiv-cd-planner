@@ -383,6 +383,10 @@ interface PlanState {
   removeMechanic(id: string): void;
   moveMechanic(id: string, time: number): void;
   updateMechanic(id: string, patch: Partial<Mechanic>): void;
+  /** Apply the same patch to several mechanics at once — used to
+   *  propagate tag / category edits to every occurrence of an attack
+   *  in a single state update (one undo step, one autosave). */
+  updateMechanics(ids: string[], patch: Partial<Mechanic>): void;
 
   // Actions — uses
   addUse(u: Use): void;
@@ -876,6 +880,13 @@ export const usePlanStore = create<PlanState>((set) => ({
     set((s) => ({
       mechanics: s.mechanics.map((m) => (m.id === id ? { ...m, ...patch } : m)),
     })),
+  updateMechanics: (ids, patch) =>
+    set((s) => {
+      const idSet = new Set(ids);
+      return {
+        mechanics: s.mechanics.map((m) => (idSet.has(m.id) ? { ...m, ...patch } : m)),
+      };
+    }),
 
   addUse: (u) => set((s) => ({ uses: [...s.uses, u] })),
   removeUse: (id) => set((s) => ({ uses: s.uses.filter((u) => u.id !== id) })),

@@ -15,10 +15,12 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(__dirname, '..');
 const SEED_PATH = resolve(REPO_ROOT, 'seed/data.json');
 
-/** id → mit_kind. Anything not listed stays 'all' (implicit). */
+/** id → mit_kind. Anything not listed stays 'all' (implicit).
+ *  NOTE : PLD.Bulwark is NOT listed — since the Dawntrail rework it's a
+ *  flat 20% reduction on ALL damage (phys + magic), like a second
+ *  Rampart. It was phys-only here once ; re-adding it would regress the
+ *  seed (see seed commit « Forteresse 20% all »). */
 const KIND_OVERRIDES = {
-  // Phys-only : block rate is parry-style, only triggers on physical hits.
-  'PLD.Bulwark': 'physical',
   // Magic-leaning mitigations modelled as magic-only here (their phys
   // component is small enough to be noise in raid planning).
   'DRK.DarkMind':         'magical',

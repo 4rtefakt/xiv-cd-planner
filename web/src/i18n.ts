@@ -127,6 +127,8 @@ const messages = {
     'mech.tags.hint':       'Readability labels (TB, RB, share, …) shown next to the mech name',
     'mech.tags.placeholder':'+ custom',
     'mech.tags.removeHint': 'Remove this tag',
+    'mech.applyAll':        'Apply to all {n} occurrences of this attack',
+    'mech.applyAll.hint':   'Propagates the category, damage kind, tags and a rename to every occurrence. Time, lane, targets and cast time stay per-occurrence.',
     // Modal generic buttons
     'btn.cancel':           'CANCEL',
     'btn.confirm':          'CONFIRM',
@@ -277,6 +279,8 @@ const messages = {
     'mech.tags.hint':       'Labels de lisibilité (TB, RB, share, …) affichés à côté du nom de la méca',
     'mech.tags.placeholder':'+ perso',
     'mech.tags.removeHint': 'Retirer ce tag',
+    'mech.applyAll':        'Appliquer aux {n} occurrences de cette attaque',
+    'mech.applyAll.hint':   'Répercute la catégorie, le type de dégâts, les tags et un renommage sur toutes les occurrences. Horodatage, lane, cibles et temps de cast restent propres à chaque occurrence.',
     'btn.cancel':           'ANNULER',
     'btn.confirm':          'CONFIRMER',
     'btn.save':             'ENREGISTRER',
